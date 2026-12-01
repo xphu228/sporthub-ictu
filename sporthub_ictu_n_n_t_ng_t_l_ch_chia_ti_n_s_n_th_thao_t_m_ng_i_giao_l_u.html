@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SportHub ICTU - Đặt lịch, Chia tiền Sân & Tìm người Giao lưu</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            200: '#a7f3d0',
+                            500: '#10b981', // Xanh ngọc bích / sân cỏ chủ đạo
+                            600: '#059669',
+                            700: '#047857',
+                            900: '#064e3b',
+                        },
+                        navy: {
+                            800: '#1e293b',
+                            900: '#0f172a', // Xanh navy đậm
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            background-color: #10b981;
+            color: #ffffff;
+            box-shadow: 0 4px 14px 0 rgba(16, 185, 129, 0.35);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER / NAVBAR ==================== -->
+    <header class="bg-navy-900 text-white sticky top-0 z-40 shadow-lg border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center justify-between h-16 gap-2">
+                <!-- Logo -->
+                <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('booking')">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-emerald-700 flex items-center justify-center shadow-md shadow-emerald-500/20">
+                        <i class="fa-solid fa-futbol text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-xl tracking-tight text-white">Sport<span class="text-brand-500">Hub</span></span>
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-200 border border-brand-500/30">ICTU</span>
+                        </div>
+                        <p class="text-[11px] text-slate-400 hidden sm:block">Đặt sân • Chia tiền • Tìm kèo giao lưu</p>
+                    </div>
+                </div>
+
+                <!-- Quick Mode Switcher & Antigravity Prompt Button -->
+                <div class="flex items-center space-x-2 sm:space-x-3">
+                    <!-- Quick toggle between App & Report -->
+                    <div class="hidden md:flex bg-slate-800 p-1 rounded-xl border border-slate-700">
+                        <button id="mode-app-btn" onclick="setQuickMode('app')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white transition">
+                            <i class="fa-solid fa-mobile-screen-button mr-1.5"></i>Trải nghiệm Ứng dụng
+                        </button>
+                        <button id="mode-report-btn" onclick="setQuickMode('report')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition">
+                            <i class="fa-solid fa-file-lines mr-1.5"></i>Báo cáo Đề tài
+                        </button>
+                    </div>
+
+                    <!-- Antigravity IDE Prompt Button -->
+                    <button onclick="openAntigravityModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-md shadow-indigo-600/20">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span class="hidden sm:inline">Prompt Antigravity IDE</span>
+                        <span class="sm:hidden">Antigravity</span>
+                    </button>
+
+                    <!-- User Badge -->
+                    <button onclick="switchTab('profile')" class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+                        <div class="w-7 h-7 rounded-full bg-brand-500 flex items-center justify-center text-xs font-bold text-white">VP</div>
+                        <div class="text-left hidden lg:block">
+                            <p class="text-xs font-semibold leading-none text-white">Vũ Xuân Phú</p>
+                            <p class="text-[10px] text-brand-400 mt-0.5">Leader • CNTTK22K</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sub-navigation Tabs -->
+        <div class="bg-slate-800/80 border-t border-slate-700/80 overflow-x-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <nav class="flex space-x-1 sm:space-x-2 py-2 min-w-max" aria-label="Tabs">
+                    <button onclick="switchTab('booking')" id="tab-btn-booking" class="tab-btn tab-active flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>1. Đặt lịch sân</span>
+                    </button>
+                    <button onclick="switchTab('split')" id="tab-btn-split" class="tab-btn text-slate-300 hover:bg-slate-700/70 hover:text-white flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                        <span>2. Chia tiền sân</span>
+                    </button>
+                    <button onclick="switchTab('match')" id="tab-btn-match" class="tab-btn text-slate-300 hover:bg-slate-700/70 hover:text-white flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-people-group"></i>
+                        <span>3. Tìm người giao lưu</span>
+                        <span id="match-count-badge" class="ml-1 px-1.5 py-0.2 text-[10px] rounded-full bg-brand-500 text-white">4</span>
+                    </button>
+                    <button onclick="switchTab('profile')" id="tab-btn-profile" class="tab-btn text-slate-300 hover:bg-slate-700/70 hover:text-white flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-regular fa-id-card"></i>
+                        <span>4. Tài khoản & Hồ sơ</span>
+                    </button>
+                    <button onclick="switchTab('report')" id="tab-btn-report" class="tab-btn text-slate-300 hover:bg-slate-700/70 hover:text-white flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition border border-brand-500/30">
+                        <i class="fa-solid fa-graduation-cap text-brand-400"></i>
+                        <span>5. Thông tin Đề tài & Nhóm (ICTU)</span>
+                    </button>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT AREA ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================= -->
+        <!-- TAB 1: ĐẶT LỊCH SÂN (COURT BOOKING)                       -->
+        <!-- ========================================================= -->
+        <section id="tab-booking" class="tab-content fade-in space-y-6">
+            <!-- Hero Banner nhỏ -->
+            <div class="bg-gradient-to-r from-navy-900 via-slate-800 to-emerald-950 rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-brand-500/20 text-brand-300 text-xs font-semibold mb-2 border border-brand-500/30">
+                        <i class="fa-solid fa-bolt mr-1"></i>Đặt sân trực tuyến theo thời gian thực
+                    </span>
+                    <h1 class="text-2xl sm:text-3xl font-bold">Tìm & Đặt sân thể thao tại Thái Nguyên</h1>
+                    <p class="text-slate-300 text-sm mt-1">Kiểm tra lịch trống tức thì quanh khu vực ĐH CNTT&TT (ICTU), tránh trùng lịch nhóm chat.</p>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 backdrop-blur-sm px-4 py-3 rounded-xl border border-white/10">
+                    <div class="text-right">
+                        <p class="text-xs text-slate-300">Sân đang hoạt động</p>
+                        <p class="text-lg font-bold text-brand-400">12 Cụm sân ICTU</p>
+                    </div>
+                    <i class="fa-solid fa-location-dot text-2xl text-brand-400"></i>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Môn thể thao</label>
+                    <div class="relative">
+                        <select id="filter-sport" onchange="renderCourts()" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Tất cả môn thể thao</option>
+                            <option value="Bóng đá mini">⚽ Bóng đá mini (Sân 5 / Sân 7)</option>
+                            <option value="Cầu lông">🏸 Cầu lông (Thảm tiêu chuẩn)</option>
+                            <option value="Bóng rổ">🏀 Bóng rổ (Ngoài trời / Nhà thi đấu)</option>
+                        </select>
+                        <i class="fa-solid fa-trophy absolute left-3.5 top-3 text-brand-600"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Khu vực (TP. Thái Nguyên)</label>
+                    <div class="relative">
+                        <select id="filter-area" onchange="renderCourts()" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            <option value="all">Tất cả khu vực</option>
+                            <option value="Khu vực ĐH CNTT&TT (ICTU)">Khu vực ĐH CNTT&TT (ICTU)</option>
+                            <option value="Phường Tân Thịnh">Phường Tân Thịnh</option>
+                            <option value="Xã Quyết Thắng">Xã Quyết Thắng</option>
+                        </select>
+                        <i class="fa-solid fa-map-pin absolute left-3.5 top-3 text-brand-600"></i>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-500 uppercase mb-1.5">Ngày đặt sân</label>
+                    <div class="relative">
+                        <input type="date" id="booking-date" onchange="renderCourts()" class="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <i class="fa-regular fa-calendar absolute left-3.5 top-3 text-brand-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid: Danh sách sân bên trái + Lịch đã đặt của tôi bên phải -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Danh sách sân & Lưới khung giờ -->
+                <div class="lg:col-span-2 space-y-5" id="courts-list-container">
+                    <!-- Rendered dynamically via JS -->
+                </div>
+
+                <!-- Sidebar: Lịch đã đặt của tôi -->
+                <div class="space-y-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sticky top-36">
+                        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                            <h2 class="font-bold text-base text-navy-900 flex items-center gap-2">
+                                <i class="fa-solid fa-ticket text-brand-500"></i>
+                                Lịch đã đặt của tôi
+                            </h2>
+                            <span id="my-bookings-count" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-brand-100 text-brand-700">2</span>
+                        </div>
+
+                        <div id="my-bookings-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
+                            <!-- Rendered dynamically via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 2: CHIA TIỀN SÂN TỰ ĐỘNG (BILL SPLITTING)             -->
+        <!-- ========================================================= -->
+        <section id="tab-split" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Cột trái: Cấu hình hóa đơn & thêm thành viên -->
+                <div class="lg:col-span-1 space-y-5">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+                        <div class="flex items-center gap-2 border-b border-slate-100 pb-3">
+                            <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-600 flex items-center justify-center">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <div>
+                                <h2 class="font-bold text-base text-navy-900">Thiết lập Chia tiền sân</h2>
+                                <p class="text-xs text-slate-500">Tự động tính & theo dõi đóng quỹ</p>
+                            </div>
+                        </div>
+
+                        <!-- Chọn kèo từ lịch đã đặt -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Chọn từ lịch sân đã đặt</label>
+                            <select id="split-booking-select" onchange="loadBookingToSplit()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <!-- Options populated by JS -->
+                            </select>
+                        </div>
+
+                        <!-- Nhập tiền sân & tiền nước -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiền thuê sân (VNĐ)</label>
+                                <input type="number" id="split-court-fee" value="300000" step="10000" oninput="recalculateSplit()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tiền nước / Phụ phí</label>
+                                <input type="number" id="split-extra-fee" value="60000" step="5000" oninput="recalculateSplit()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Chế độ chia tiền -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Chế độ chia tiền</label>
+                            <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
+                                <button type="button" id="btn-mode-equal" onclick="setSplitMode('equal')" class="py-2 px-3 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm transition">
+                                    <i class="fa-solid fa-equals mr-1"></i>Chia đều
+                                </button>
+                                <button type="button" id="btn-mode-custom" onclick="setSplitMode('custom')" class="py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition">
+                                    <i class="fa-solid fa-sliders mr-1"></i>Tùy chỉnh / Tỉ lệ
+                                </button>
+                            </div>
+                            <p id="split-mode-hint" class="text-[11px] text-slate-500 mt-1.5">Tổng chi phí được chia đều cho tất cả thành viên tham gia.</p>
+                        </div>
+
+                        <!-- Thêm người chơi mới -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Thêm người tham gia trận đấu</label>
+                            <div class="flex gap-2">
+                                <input type="text" id="new-player-name" placeholder="Nhập tên thành viên..." class="flex-grow px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                                <button onclick="addSplitMember()" class="px-4 py-2 bg-navy-900 hover:bg-slate-800 text-white rounded-xl text-sm font-semibold transition">
+                                    <i class="fa-solid fa-plus"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thẻ QR Thanh toán minh họa -->
+                    <div class="bg-gradient-to-br from-navy-900 to-slate-800 text-white rounded-2xl p-5 shadow-md">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <span class="text-[10px] uppercase tracking-wider text-brand-400 font-bold">Tài khoản Thủ quỹ / Chủ sân</span>
+                                <h3 class="font-bold text-sm mt-0.5">MB BANK • 09876543210</h3>
+                                <p class="text-xs text-slate-300">Chủ TK: VU XUAN PHU (Leader)</p>
+                            </div>
+                            <span class="px-2 py-1 rounded bg-white/10 text-[11px] font-semibold">VietQR</span>
+                        </div>
+                        <div class="bg-white p-3 rounded-xl flex items-center gap-3 text-navy-900">
+                            <!-- Inline SVG QR Code minh họa sắc nét -->
+                            <svg class="w-20 h-20 shrink-0" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <rect width="100" height="100" rx="8" fill="#F8FAFC"/>
+                                <rect x="10" y="10" width="25" height="25" rx="3" stroke="#0F172A" stroke-width="5"/>
+                                <rect x="18" y="18" width="9" height="9" fill="#10B981"/>
+                                <rect x="65" y="10" width="25" height="25" rx="3" stroke="#0F172A" stroke-width="5"/>
+                                <rect x="73" y="18" width="9" height="9" fill="#10B981"/>
+                                <rect x="10" y="65" width="25" height="25" rx="3" stroke="#0F172A" stroke-width="5"/>
+                                <rect x="18" y="73" width="9" height="9" fill="#10B981"/>
+                                <path d="M45 12H55V22H45V12ZM45 30H55V45H45V30ZM12 45H28V55H12V45ZM35 50H60V60H35V50ZM68 45H88V55H68V45ZM45 68H55V88H45V68ZM65 65H78V78H65V65ZM80 80H90V90H80V80Z" fill="#0F172A"/>
+                            </svg>
+                            <div class="text-xs space-y-1">
+                                <p class="font-bold text-navy-900">Quét mã đóng tiền sân</p>
+                                <p class="text-slate-500">Nội dung: <span class="font-mono font-semibold text-brand-600">[Tên] tien san ICTU</span></p>
+                                <button onclick="copyTransferSyntax()" class="mt-1 inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline">
+                                    <i class="fa-regular fa-copy"></i> Sao chép STK
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cột phải: Thống kê tổng quan & Danh sách thành viên đóng tiền -->
+                <div class="lg:col-span-2 space-y-5">
+                    <!-- 3 Summary Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500">Tổng chi phí trận đấu</p>
+                            <p id="summary-total-amount" class="text-2xl font-extrabold text-navy-900 mt-1">360.000đ</p>
+                            <p id="summary-per-person" class="text-xs text-slate-500 mt-1">9 thành viên • 40.000đ/người</p>
+                        </div>
+                        <div class="bg-emerald-50/70 p-4 rounded-2xl border border-emerald-200 shadow-sm">
+                            <p class="text-xs font-semibold text-emerald-700">Đã thu được</p>
+                            <p id="summary-paid-amount" class="text-2xl font-extrabold text-emerald-600 mt-1">240.000đ</p>
+                            <p id="summary-paid-count" class="text-xs text-emerald-700 mt-1">6/9 người đã thanh toán</p>
+                        </div>
+                        <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200 shadow-sm">
+                            <p class="text-xs font-semibold text-amber-700">Số tiền còn thiếu</p>
+                            <p id="summary-unpaid-amount" class="text-2xl font-extrabold text-amber-600 mt-1">120.000đ</p>
+                            <p id="summary-unpaid-count" class="text-xs text-amber-700 mt-1">3 người chưa đóng</p>
+                        </div>
+                    </div>
+
+                    <!-- Bảng danh sách thành viên -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-base text-navy-900">Danh sách thành viên tham gia (<span id="member-total-badge">9</span>)</h3>
+                                <p class="text-xs text-slate-500">Nhấn vào trạng thái để cập nhật đã trả / chưa trả</p>
+                            </div>
+                            <button onclick="openReminderModal()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+                                <i class="fa-solid fa-bell"></i>
+                                <span>Gửi nhắc nhở người chưa trả</span>
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-4 font-semibold">Thành viên</th>
+                                        <th class="py-3 px-4 font-semibold">Số tiền phải đóng</th>
+                                        <th class="py-3 px-4 font-semibold">Trạng thái</th>
+                                        <th class="py-3 px-4 font-semibold text-right">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="split-members-tbody" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Rendered dynamically via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 3: TÌM NGƯỜI GIAO LƯU & GHÉP KÈO (MATCHMAKING)        -->
+        <!-- ========================================================= -->
+        <section id="tab-match" class="tab-content hidden fade-in space-y-6">
+            <!-- Header & Nút Đăng tin -->
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-bold text-navy-900">Bảng tin Tìm đồng đội & Bắt kèo giao lưu</h1>
+                    <p class="text-sm text-slate-500 mt-0.5">Thiếu người đá bóng, đánh cầu? Lọc kèo phù hợp trình độ và tham gia ngay!</p>
+                </div>
+                <button onclick="openNewMatchModal()" class="px-5 py-3 rounded-xl bg-brand-500 hover:bg-brand-600 text-white font-bold text-sm shadow-md shadow-brand-500/25 flex items-center justify-center gap-2 transition shrink-0">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>Đăng tin tìm kèo</span>
+                </button>
+            </div>
+
+            <!-- Filter Kèo -->
+            <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Môn thể thao</label>
+                    <select id="match-filter-sport" onchange="renderMatches()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Tất cả môn</option>
+                        <option value="Bóng đá mini">⚽ Bóng đá mini</option>
+                        <option value="Cầu lông">🏸 Cầu lông</option>
+                        <option value="Bóng rổ">🏀 Bóng rổ</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Khu vực</label>
+                    <select id="match-filter-area" onchange="renderMatches()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Tất cả khu vực</option>
+                        <option value="Khu vực ĐH CNTT&TT (ICTU)">Khu vực ĐH CNTT&TT (ICTU)</option>
+                        <option value="Phường Tân Thịnh">Phường Tân Thịnh</option>
+                        <option value="Xã Quyết Thắng">Xã Quyết Thắng</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Trình độ</label>
+                    <select id="match-filter-level" onchange="renderMatches()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Mọi trình độ</option>
+                        <option value="Mới chơi">Mới chơi / Vui khỏe</option>
+                        <option value="Phong trào">Phong trào sinh viên</option>
+                        <option value="Bán chuyên">Bán chuyên / Khá giỏi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-semibold text-slate-500 uppercase mb-1">Khung giờ</label>
+                    <select id="match-filter-time" onchange="renderMatches()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="all">Tất cả khung giờ</option>
+                        <option value="Chiều">Buổi chiều (16:00 - 18:00)</option>
+                        <option value="Tối">Buổi tối (18:00 - 21:30)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Danh sách thẻ kèo -->
+            <div id="matches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Rendered dynamically via JS -->
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 4: TÀI KHOẢN & HỒ SƠ CÁ NHÂN (USER PROFILE)           -->
+        <!-- ========================================================= -->
+        <section id="tab-profile" class="tab-content hidden fade-in space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Thẻ thông tin sinh viên -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="h-24 bg-gradient-to-r from-navy-900 to-brand-700"></div>
+                    <div class="px-6 pb-6 -mt-12 text-center">
+                        <div class="w-24 h-24 rounded-2xl bg-brand-500 border-4 border-white shadow-md mx-auto flex items-center justify-center text-white text-3xl font-extrabold">
+                            VP
+                        </div>
+                        <h2 class="text-xl font-bold text-navy-900 mt-3">Vũ Xuân Phú</h2>
+                        <p class="text-xs font-semibold text-brand-600 bg-brand-50 inline-block px-3 py-1 rounded-full mt-1">
+                            MSV: DTC235210042 • Lớp CNTTK22K
+                        </p>
+                        <p class="text-xs text-slate-500 mt-2">Trường Đại học Công nghệ Thông tin & Truyền thông (ICTU)</p>
+
+                        <div class="grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-slate-100">
+                            <div>
+                                <p class="text-lg font-extrabold text-navy-900">28</p>
+                                <p class="text-[11px] text-slate-500">Trận đã chơi</p>
+                            </div>
+                            <div class="border-x border-slate-100">
+                                <p class="text-lg font-extrabold text-brand-600">99%</p>
+                                <p class="text-[11px] text-slate-500">Độ uy tín</p>
+                            </div>
+                            <div>
+                                <p class="text-lg font-extrabold text-amber-500">4.9 <i class="fa-solid fa-star text-xs"></i></p>
+                                <p class="text-[11px] text-slate-500">Đánh giá</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 text-left space-y-2.5 bg-slate-50 p-4 rounded-xl text-xs">
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Vai trò nhóm:</span>
+                                <span class="font-bold text-navy-900">Leader Đề tài SportHub</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Môn sở trường:</span>
+                                <span class="font-bold text-brand-600">⚽ Bóng đá mini (Tiền vệ)</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Khu vực thường chơi:</span>
+                                <span class="font-semibold text-navy-900">Sân ICTU, Tân Thịnh</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-slate-500">Thanh toán đúng hạn:</span>
+                                <span class="font-semibold text-emerald-600">28/28 trận (100%)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lịch sử trận đấu đã tham gia -->
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
+                        <div>
+                            <h3 class="font-bold text-lg text-navy-900">Lịch sử trận đấu & Giao dịch sân</h3>
+                            <p class="text-xs text-slate-500">Ghi nhận tự động từ hệ thống đặt sân và chia tiền</p>
+                        </div>
+                        <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-semibold">Học kỳ I - 2026</span>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-futbol"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-navy-900">Giao hữu Đội CNTTK22K vs K22 Kỹ thuật phần mềm</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">Sân bóng nhân tạo ICTU • 17:30 - 19:00 (28/11/2026)</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Hoàn thành • Đã chia tiền (35.000đ/người)</span>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="text-xs font-bold text-emerald-600">+10 điểm uy tín</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-sky-100 text-sky-600 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-feather-pointed"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-navy-900">Đánh đôi Cầu lông buổi tối (4 người)</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">Sân cầu lông Hoàng Gia (Tân Thịnh) • 19:30 - 21:00 (24/11/2026)</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Hoàn thành • Đã chia tiền (45.000đ/người)</span>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="text-xs font-bold text-emerald-600">+10 điểm uy tín</span>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-xl border border-slate-100 bg-slate-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-basketball"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-navy-900">Kèo 3x3 Bóng rổ Sinh viên ICTU</h4>
+                                    <p class="text-xs text-slate-500 mt-0.5">Sân bóng rổ Khu liên hợp • 16:30 - 18:00 (20/11/2026)</p>
+                                    <span class="inline-block mt-1.5 text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">Hoàn thành • Miễn phí vé sân</span>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="text-xs font-bold text-emerald-600">+10 điểm uy tín</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- TAB 5: THÔNG TIN ĐỀ TÀI & NHÓM THỰC HIỆN (ICTU REPORT)    -->
+        <!-- ========================================================= -->
+        <section id="tab-report" class="tab-content hidden fade-in space-y-6">
+            <!-- Header Báo cáo -->
+            <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg border border-slate-800">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-brand-400 mb-2">
+                    <span class="px-2.5 py-1 rounded-md bg-brand-500/20 border border-brand-500/30">BÁO CÁO ĐỀ TÀI NGHIÊN CỨU & PHÁT TRIỂN</span>
+                    <span>•</span>
+                    <span>Ngày báo cáo: 17/11/2026</span>
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight">
+                    Nền tảng đặt lịch và chia tiền sân thể thao, tìm người giao lưu
+                </h1>
+                <p class="text-slate-300 text-sm mt-2 max-w-3xl">
+                    Giải pháp số hóa toàn diện quy trình thuê sân thể thao theo giờ, tự động hóa chia chi phí và kết nối cộng đồng sinh viên, người chơi phong trào tại Thái Nguyên.
+                </p>
+            </div>
+
+            <!-- 1. Vấn đề & Mục tiêu -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-navy-900">1. Thực trạng & Vấn đề cần giải quyết</h2>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Hiện nay việc đặt sân, thu tiền từng người và tìm thêm đồng đội đều thực hiện thủ công rời rạc qua các nhóm chat (Zalo/Messenger), dẫn đến nhiều bất cập:
+                    </p>
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i>
+                            <span><strong>Thiếu lịch sân chung:</strong> Khó nắm bắt khung giờ nào còn trống, dễ xảy ra tình trạng đặt trùng lịch hoặc chờ đợi phản hồi từ chủ sân.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i>
+                            <span><strong>Chia tiền thủ công dễ nhầm lẫn:</strong> Người đứng ra đặt sân phải tự tính toán, nhắn tin nhắc nhở và đối chiếu từng khoản chuyển khoản rất mất thời gian.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-xmark text-rose-500 mt-1"></i>
+                            <span><strong>Khó tìm người ghép kèo:</strong> Khi đội thiếu người hoặc muốn tìm đối thủ giao lưu cùng trình độ, khung giờ lại không có kênh kết nối tập trung.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-bullseye"></i>
+                        </div>
+                        <h2 class="text-lg font-bold text-navy-900">2. Mục tiêu & Phạm vi áp dụng</h2>
+                    </div>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Xây dựng nền tảng hợp nhất <strong>"3 trong 1"</strong> giúp người dùng đặt sân, chia tiền tự động và tìm đồng đội ngay trên một ứng dụng duy nhất:
+                    </p>
+                    <ul class="space-y-2.5 text-sm text-slate-700">
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-brand-500 mt-1"></i>
+                            <span><strong>Rút ngắn thao tác đặt sân:</strong> Xem lịch trống trực quan, xác nhận, hủy hoặc đổi giờ linh hoạt.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-brand-500 mt-1"></i>
+                            <span><strong>Minh bạch tài chính:</strong> Tự động chia đều hoặc theo tỉ lệ, theo dõi trạng thái đã trả/chưa trả của từng thành viên.</span>
+                        </li>
+                        <li class="flex items-start gap-2.5">
+                            <i class="fa-solid fa-circle-check text-brand-500 mt-1"></i>
+                            <span><strong>Phạm vi:</strong> Các môn thể thao đồng đội thuê sân theo giờ (Bóng đá mini, Cầu lông, Bóng rổ) hướng tới sinh viên và người chơi phong trào.</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- 3. Kiến trúc Công nghệ & Lộ trình 5 giai đoạn -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Kiến trúc công nghệ -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-layer-group text-indigo-600"></i>
+                        3. Kiến trúc Công nghệ
+                    </h2>
+                    <div class="space-y-3">
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-xs font-bold text-indigo-600 uppercase">Frontend (Web / Mobile)</p>
+                            <p class="text-sm font-semibold text-navy-900 mt-0.5">React / Next.js & Tailwind CSS</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Giao diện Responsive đa thiết bị, trải nghiệm mượt mà.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-xs font-bold text-brand-600 uppercase">Backend API Server</p>
+                            <p class="text-sm font-semibold text-navy-900 mt-0.5">Node.js (Express/NestJS) RESTful API</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Xử lý nghiệp vụ đặt lịch chống trùng, tính toán chia tiền & xác thực JWT.</p>
+                        </div>
+                        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <p class="text-xs font-bold text-amber-600 uppercase">Cơ sở dữ liệu quan hệ</p>
+                            <p class="text-sm font-semibold text-navy-900 mt-0.5">PostgreSQL / MySQL</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Lưu trữ dữ liệu người dùng, cụm sân, lịch đặt, hóa đơn chia tiền và bài đăng kèo.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Lộ trình 5 giai đoạn -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                        <i class="fa-solid fa-timeline text-brand-600"></i>
+                        4. Kế hoạch & Kết quả 5 Giai đoạn thực hiện
+                    </h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-500 text-xs uppercase border-b border-slate-200">
+                                    <th class="py-3 px-4 font-semibold">Giai đoạn</th>
+                                    <th class="py-3 px-4 font-semibold">Nội dung thực hiện</th>
+                                    <th class="py-3 px-4 font-semibold">Kết quả đạt được</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                <tr>
+                                    <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">1. Khảo sát</td>
+                                    <td class="py-3 px-4 text-slate-600">Tìm hiểu nhu cầu đặt sân, chia tiền, tìm người chơi của sinh viên</td>
+                                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Hoàn thành bảng khảo sát & Đặc tả SRS</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">2. Thiết kế</td>
+                                    <td class="py-3 px-4 text-slate-600">Thiết kế chức năng, giao diện UI/UX và lược đồ CSDL quan hệ</td>
+                                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Hoàn thành Wireframe & ERD Database</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">3. Xây dựng</td>
+                                    <td class="py-3 px-4 text-slate-600">Lập trình 4 module chính: Đặt sân, Chia tiền, Ghép kèo, Tài khoản</td>
+                                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Hoàn thiện Web App Demo tương tác</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">4. Kiểm thử</td>
+                                    <td class="py-3 px-4 text-slate-600">Chạy thử nghiệm thực tế, kiểm tra logic trùng giờ, sửa lỗi & lấy góp ý</td>
+                                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700">Hệ thống vận hành ổn định, tối ưu UI</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">5. Hoàn thiện</td>
+                                    <td class="py-3 px-4 text-slate-600">Tổng hợp tài liệu báo cáo đề tài và chuẩn bị slide thuyết trình</td>
+                                    <td class="py-3 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-brand-500 text-white">Sẵn sàng bảo vệ trước hội đồng</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. Bảng danh sách & phân công 9 thành viên nhóm -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-users-gear text-brand-600"></i>
+                            5. Danh sách & Phân công Nhóm thực hiện (9 Thành viên)
+                        </h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Tập thể sinh viên Lớp CNTTK22K - Trường ĐH Công nghệ Thông tin & Truyền thông (ICTU)</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-xl bg-navy-900 text-white text-xs font-semibold self-start sm:self-auto">Nhóm đề tài SportHub</span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                                <th class="py-3.5 px-4 font-semibold">STT</th>
+                                <th class="py-3.5 px-4 font-semibold">Mã sinh viên</th>
+                                <th class="py-3.5 px-4 font-semibold">Họ và tên</th>
+                                <th class="py-3.5 px-4 font-semibold">Vị trí</th>
+                                <th class="py-3.5 px-4 font-semibold">Công việc phụ trách chính</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <tr class="bg-brand-50/40">
+                                <td class="py-3.5 px-4 font-medium text-slate-500">41</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235210042</td>
+                                <td class="py-3.5 px-4 font-bold text-navy-900">Vũ Xuân Phú</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-brand-500 text-white">Leader</span></td>
+                                <td class="py-3.5 px-4 text-slate-700 font-medium">Điều phối chung, phân công nhiệm vụ, kiểm tra tiến độ dự án</td>
+                            </tr>
+                            <tr class="bg-indigo-50/30">
+                                <td class="py-3.5 px-4 font-medium text-slate-500">45</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235210043</td>
+                                <td class="py-3.5 px-4 font-bold text-navy-900">Hoàng Ngọc Minh Quang</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-indigo-100 text-indigo-700">Thư ký</span></td>
+                                <td class="py-3.5 px-4 text-slate-700">Ghi biên bản họp nhóm, tổng hợp nội dung và viết báo cáo</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">8</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200096</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Hoàng Mạnh Cương</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Khảo sát nhu cầu người dùng, phân tích yêu cầu hệ thống</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">9</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200102</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Lương Văn Cường</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Thiết kế giao diện người dùng (UI/UX)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">10</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200950</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Ngô Mạnh Cường</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Xây dựng chức năng đặt lịch sân & quản lý khung giờ</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">22</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200339</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Trần Mạnh Hùng</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Xây dựng chức năng chia tiền sân & theo dõi thanh toán</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">29</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200431</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Ma Tuấn Kiệt</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Xây dựng chức năng tìm người giao lưu & ghép kèo</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">67</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200818</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Bùi Thanh Tuyến</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Thiết kế và quản lý cơ sở dữ liệu, xây dựng API</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3.5 px-4 font-medium text-slate-500">73</td>
+                                <td class="py-3.5 px-4 font-mono text-xs font-semibold text-slate-700">DTC235200996</td>
+                                <td class="py-3.5 px-4 font-semibold text-navy-900">Nguyễn Tuấn Vũ</td>
+                                <td class="py-3.5 px-4"><span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">Uỷ viên</span></td>
+                                <td class="py-3.5 px-4 text-slate-600">Kiểm thử hệ thống, sửa lỗi, chuẩn bị bài trình bày</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 6. Kết luận & Hướng phát triển -->
+            <div class="bg-gradient-to-r from-brand-600 to-emerald-700 text-white rounded-2xl p-6 shadow-md">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-rocket"></i>
+                    6. Kết luận & Hướng phát triển tương lai
+                </h3>
+                <p class="text-sm text-emerald-50 mt-2 leading-relaxed">
+                    Đề tài đã tạo ra một không gian số tập trung giúp đặt sân, chia tiền và tìm người chơi thể thao nhanh chóng, thay thế hiệu quả việc xử lý thủ công qua tin nhắn. Trong giai đoạn tiếp theo, nhóm định hướng tích hợp <strong>cổng thanh toán trực tuyến tự động (Webhook ngân hàng/Ví điện tử)</strong>, <strong>liên kết trực tiếp phần mềm quản lý của chủ sân</strong>, xây dựng <strong>hệ thống chấm điểm uy tín người chơi</strong> và <strong>gợi ý kèo thông minh bằng AI</strong> dựa trên lịch sử thi đấu.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="bg-white border-t border-slate-200 mt-12 py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-navy-900">SportHub ICTU</span>
+                <span>•</span>
+                <span>Đề tài Nhóm CNTTK22K - ĐH CNTT&TT Thái Nguyên</span>
+            </div>
+            <div>
+                Phát triển bởi Nhóm Leader <strong>Vũ Xuân Phú</strong> & Cộng sự • 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- Modal 1: Đăng tin tìm kèo mới -->
+    <div id="new-match-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <h3 class="font-bold text-lg text-navy-900">Đăng tin tìm đồng đội / đối thủ</h3>
+                <button onclick="closeNewMatchModal()" class="w-8 h-8 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="submitNewMatch(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Tiêu đề kèo giao lưu *</label>
+                    <input type="text" id="match-input-title" required placeholder="VD: Tuyển thêm 2 bạn đá sân 7 ICTU chiều nay..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Môn thể thao</label>
+                        <select id="match-input-sport" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="Bóng đá mini">⚽ Bóng đá mini</option>
+                            <option value="Cầu lông">🏸 Cầu lông</option>
+                            <option value="Bóng rổ">🏀 Bóng rổ</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Trình độ mong muốn</label>
+                        <select id="match-input-level" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="Mới chơi">Mới chơi</option>
+                            <option value="Phong trào" selected>Phong trào</option>
+                            <option value="Bán chuyên">Bán chuyên</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Khu vực sân</label>
+                        <select id="match-input-area" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                            <option value="Khu vực ĐH CNTT&TT (ICTU)">Khu vực ĐH CNTT&TT (ICTU)</option>
+                            <option value="Phường Tân Thịnh">Phường Tân Thịnh</option>
+                            <option value="Xã Quyết Thắng">Xã Quyết Thắng</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Khung giờ chơi</label>
+                        <input type="text" id="match-input-time" required value="17:30 - 19:00 Hôm nay" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Số người cần tuyển thêm</label>
+                        <input type="number" id="match-input-needed" min="1" max="14" value="2" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Chi phí dự kiến/người</label>
+                        <input type="text" id="match-input-fee" value="35.000đ" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+                    <button type="button" onclick="closeNewMatchModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-brand-500 hover:bg-brand-600 text-white shadow-md">Đăng tin ngay</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: Chat nhanh với chủ kèo -->
+    <div id="chat-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl fade-in">
+            <div class="bg-navy-900 text-white p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-brand-500 flex items-center justify-center font-bold text-sm" id="chat-avatar">MK</div>
+                    <div>
+                        <h4 class="font-bold text-sm" id="chat-host-name">Ma Tuấn Kiệt</h4>
+                        <p class="text-[11px] text-brand-400" id="chat-match-title">Kèo Bóng đá sân ICTU</p>
+                    </div>
+                </div>
+                <button onclick="closeChatModal()" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="chat-messages" class="p-4 h-64 overflow-y-auto space-y-3 bg-slate-50 text-sm">
+                <!-- Messages populated via JS -->
+            </div>
+            <form onsubmit="sendChatMessage(event)" class="p-3 bg-white border-t border-slate-200 flex gap-2">
+                <input type="text" id="chat-input" placeholder="Nhập tin nhắn hỏi kèo..." class="flex-grow px-3.5 py-2 bg-slate-100 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <button type="submit" class="px-4 py-2 bg-brand-500 hover:bg-brand-600 text-white rounded-xl font-semibold text-sm">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 3: Nhắc nhở thanh toán -->
+    <div id="reminder-modal" class="fixed inset-0 bg-navy-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <h3 class="font-bold text-base text-navy-900 flex items-center gap-2">
+                    <i class="fa-solid fa-bell text-amber-500"></i>
+                    Thông báo nhắc đóng tiền sân
+                </h3>
+                <button onclick="closeReminderModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500">Hệ thống đã tự động tổng hợp danh sách các bạn chưa thanh toán và tạo nội dung tin nhắn gửi vào nhóm Zalo / Thông báo App:</p>
+            <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 font-mono text-xs text-slate-700 whitespace-pre-line" id="reminder-message-box">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="closeReminderModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Đóng</button>
+                <button onclick="copyReminderAndNotify()" class="px-4 py-2 rounded-xl text-xs font-bold bg-brand-500 hover:bg-brand-600 text-white flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> Sao chép & Gửi thông báo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Prompt chuẩn cho Google Antigravity IDE -->
+    <div id="antigravity-modal" class="fixed inset-0 bg-navy-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base text-navy-900">Prompt chuẩn để chạy trên Google Antigravity IDE</h3>
+                        <p class="text-xs text-slate-500">Dùng để sinh mã nguồn Full-stack đa tệp (Next.js + Node.js + PostgreSQL)</p>
+                    </div>
+                </div>
+                <button onclick="closeAntigravityModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono leading-relaxed max-h-72 overflow-y-auto" id="antigravity-prompt-text">Build a full-stack web application named "SportHub ICTU" (Nền tảng đặt lịch và chia tiền sân thể thao, tìm người giao lưu) based on the project specification of group CNTTK22K - ICTU (Leader: Vũ Xuân Phú).
+
+Tech Stack:
+- Frontend: Next.js (App Router), TypeScript, Tailwind CSS, Lucide Icons.
+- Backend: Node.js / Express REST API (or Next.js API Routes) with Prisma ORM.
+- Database: PostgreSQL / SQLite for local dev.
+
+Core Modules to Implement:
+1. Court Booking (Đặt lịch sân): Filter sports (Bóng đá mini, Cầu lông, Bóng rổ) and areas around ICTU Thái Nguyên. Real-time time-slot grid to prevent double booking, booking creation, cancellation, and rescheduling.
+2. Automated Bill Splitting (Chia tiền sân): Link to a booked court or custom total fee (court + water), support Equal Split & Custom Ratio Split, track Paid/Unpaid status for members (Vũ Xuân Phú, Hoàng Ngọc Minh Quang, Hoàng Mạnh Cương, Lương Văn Cường, Ngô Mạnh Cường, Trần Mạnh Hùng, Ma Tuấn Kiệt, Bùi Thanh Tuyến, Nguyễn Tuấn Vũ), generate VietQR payment reminder.
+3. Matchmaking Feed (Tìm người giao lưu): Post matchmaking requests, filter by sport, area, skill level, and time slot; join match action with live player count updates and quick chat drawer.
+4. User Profile & Project Report Page: Student profile (MSV: DTC235210042), match history, reliability score, and a dedicated Project Overview page detailing the 9 team members and 5-phase roadmap.</div>
+            <div class="flex justify-between items-center pt-2">
+                <span class="text-xs text-slate-500"><i class="fa-solid fa-circle-info text-indigo-500 mr-1"></i>Dán trực tiếp vào khung Agent của Antigravity IDE</span>
+                <button onclick="copyAntigravityPrompt()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-2 transition">
+                    <i class="fa-regular fa-copy"></i> Sao chép Prompt
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
+    <script>
+        // -------------------- 1. DỮ LIỆU MẪU (MOCK DATA) --------------------
+        const todayStr = new Date().toISOString().split('T')[0];
+        document.getElementById('booking-date').value = todayStr;
+
+        const courtsData = [
+            {
+                id: 'c1',
+                name: 'Sân bóng đá nhân tạo ICTU (Sân số 1)',
+                sport: 'Bóng đá mini',
+                area: 'Khu vực ĐH CNTT&TT (ICTU)',
+                pricePerHour: 300000,
+                rating: 4.9,
+                slots: [
+                    { time: '16:00 - 17:30', status: 'available' },
+                    { time: '17:30 - 19:00', status: 'booked' },
+                    { time: '19:00 - 20:30', status: 'available' },
+                    { time: '20:30 - 22:00', status: 'available' }
+                ]
+            },
+            {
+                id: 'c2',
+                name: 'Cụm Sân Cầu Lông Hoàng Gia (Thảm Yonex)',
+                sport: 'Cầu lông',
+                area: 'Phường Tân Thịnh',
+                pricePerHour: 90000,
+                rating: 4.8,
+                slots: [
+                    { time: '17:00 - 18:00', status: 'available' },
+                    { time: '18:00 - 19:00', status: 'booked' },
+                    { time: '19:00 - 20:00', status: 'booked' },
+                    { time: '20:00 - 21:00', status: 'available' }
+                ]
+            },
+            {
+                id: 'c3',
+                name: 'Sân Bóng Rổ Khu Liên Hợp Quyết Thắng',
+                sport: 'Bóng rổ',
+                area: 'Xã Quyết Thắng',
+                pricePerHour: 150000,
+                rating: 4.7,
+                slots: [
+                    { time: '16:30 - 18:00', status: 'available' },
+                    { time: '18:00 - 19:30', status: 'available' },
+                    { time: '19:30 - 21:00', status: 'booked' }
+                ]
+            }
+        ];
+
+        let selectedSlot = null; // { courtId, time }
+
+        let myBookings = [
+            {
+                id: 'BK-101',
+                courtName: 'Sân bóng đá nhân tạo ICTU (Sân số 1)',
+                sport: 'Bóng đá mini',
+                date: todayStr,
+                time: '17:30 - 19:00',
+                price: 300000
+            },
+            {
+                id: 'BK-102',
+                courtName: 'Cụm Sân Cầu Lông Hoàng Gia',
+                sport: 'Cầu lông',
+                date: todayStr,
+                time: '19:00 - 20:00',
+                price: 90000
+            }
+        ];
+
+        // Danh sách 9 thành viên nhóm CNTTK22K mặc định trong chức năng chia tiền
+        let splitMode = 'equal'; // 'equal' | 'custom'
+        let splitMembers = [
+            { id: 1, name: 'Vũ Xuân Phú (Leader)', role: 'Chủ kèo', paid: true, customAmount: 40000 },
+            { id: 2, name: 'Hoàng Ngọc Minh Quang', role: 'Thư ký', paid: true, customAmount: 40000 },
+            { id: 3, name: 'Hoàng Mạnh Cương', role: 'Thành viên', paid: true, customAmount: 40000 },
+            { id: 4, name: 'Lương Văn Cường', role: 'Thành viên', paid: true, customAmount: 40000 },
+            { id: 5, name: 'Ngô Mạnh Cường', role: 'Thành viên', paid: true, customAmount: 40000 },
+            { id: 6, name: 'Trần Mạnh Hùng', role: 'Thành viên', paid: true, customAmount: 40000 },
+            { id: 7, name: 'Ma Tuấn Kiệt', role: 'Thành viên', paid: false, customAmount: 40000 },
+            { id: 8, name: 'Bùi Thanh Tuyến', role: 'Thành viên', paid: false, customAmount: 40000 },
+            { id: 9, name: 'Nguyễn Tuấn Vũ', role: 'Thành viên', paid: false, customAmount: 40000 }
+        ];
+
+        // Dữ liệu kèo giao lưu
+        let matchesData = [
+            {
+                id: 'M1',
+                title: 'Tuyển thêm 3 bạn đá giao hữu Sân 7 ICTU chiều nay',
+                sport: 'Bóng đá mini',
+                area: 'Khu vực ĐH CNTT&TT (ICTU)',
+                time: '17:30 - 19:00 (Chiều)',
+                level: 'Phong trào',
+                host: 'Ngô Mạnh Cường',
+                hostAvatar: 'NC',
+                currentPlayers: 11,
+                maxPlayers: 14,
+                fee: '30.000đ/người',
+                joined: false
+            },
+            {
+                id: 'M2',
+                title: 'Thiếu 1 bạn đánh đôi Cầu lông sân Hoàng Gia (Trình độ khá)',
+                sport: 'Cầu lông',
+                area: 'Phường Tân Thịnh',
+                time: '19:30 - 21:00 (Tối)',
+                level: 'Bán chuyên',
+                host: 'Ma Tuấn Kiệt',
+                hostAvatar: 'MK',
+                currentPlayers: 3,
+                maxPlayers: 4,
+                fee: '45.000đ/người',
+                joined: false
+            },
+            {
+                id: 'M3',
+                title: 'Kèo Bóng rổ 3x3 vui vẻ sau giờ học cho sinh viên K22-K24',
+                sport: 'Bóng rổ',
+                area: 'Xã Quyết Thắng',
+                time: '16:30 - 18:00 (Chiều)',
+                level: 'Mới chơi',
+                host: 'Trần Mạnh Hùng',
+                hostAvatar: 'TH',
+                currentPlayers: 4,
+                maxPlayers: 6,
+                fee: '25.000đ/người',
+                joined: false
+            },
+            {
+                id: 'M4',
+                title: 'Tìm đối thủ đá giao lưu nhẹ nhàng tối thứ 5 (Tỉ lệ 50/50)',
+                sport: 'Bóng đá mini',
+                area: 'Khu vực ĐH CNTT&TT (ICTU)',
+                time: '20:00 - 21:30 (Tối)',
+                level: 'Phong trào',
+                host: 'Vũ Xuân Phú',
+                hostAvatar: 'VP',
+                currentPlayers: 12,
+                maxPlayers: 14,
+                fee: '35.000đ/người',
+                joined: true
+            }
+        ];
+
+        // -------------------- 2. ĐIỀU HƯỚNG TABS & TOAST --------------------
+        function switchTab(tabName) {
+            // Ẩn toàn bộ nội dung tab
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            // Reset style các nút tab
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('tab-active');
+                btn.classList.add('text-slate-300');
+            });
+
+            // Hiển thị tab được chọn
+            const targetSection = document.getElementById(`tab-${tabName}`);
+            if (targetSection) targetSection.classList.remove('hidden');
+
+            const activeBtn = document.getElementById(`tab-btn-${tabName}`);
+            if (activeBtn) {
+                activeBtn.classList.add('tab-active');
+                activeBtn.classList.remove('text-slate-300');
+            }
+
+            // Đồng bộ nút chế độ nhanh trên Header
+            const appBtn = document.getElementById('mode-app-btn');
+            const reportBtn = document.getElementById('mode-report-btn');
+            if (tabName === 'report') {
+                reportBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white transition';
+                appBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+            } else {
+                appBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-500 text-white transition';
+                reportBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-white transition';
+            }
+        }
+
+        function setQuickMode(mode) {
+            if (mode === 'report') {
+                switchTab('report');
+            } else {
+                switchTab('booking');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bgClass = type === 'success' ? 'bg-navy-900 border-brand-500' : 'bg-amber-600 border-amber-300';
+            const icon = type === 'success' ? '<i class="fa-solid fa-circle-check text-brand-400"></i>' : '<i class="fa-solid fa-circle-info text-white"></i>';
+
+            toast.className = `${bgClass} text-white px-4 py-3 rounded-xl shadow-xl border-l-4 flex items-center gap-3 text-sm font-medium fade-in pointer-events-auto`;
+            toast.innerHTML = `${icon}<span>${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        function formatVND(amount) {
+            return new Intl.NumberFormat('vi-VN').format(Math.round(amount)) + 'đ';
+        }
+
+        // -------------------- 3. LOGIC TAB 1: ĐẶT LỊCH SÂN --------------------
+        function renderCourts() {
+            const sportFilter = document.getElementById('filter-sport').value;
+            const areaFilter = document.getElementById('filter-area').value;
+            const container = document.getElementById('courts-list-container');
+
+            const filtered = courtsData.filter(c => {
+                const matchSport = sportFilter === 'all' || c.sport === sportFilter;
+                const matchArea = areaFilter === 'all' || c.area === areaFilter;
+                return matchSport && matchArea;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">
+                        <i class="fa-regular fa-face-frown text-3xl mb-2 text-slate-400"></i>
+                        <p class="font-semibold">Không tìm thấy sân phù hợp với bộ lọc hiện tại.</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(court => {
+                const sportIcon = court.sport === 'Bóng đá mini' ? 'fa-futbol text-emerald-600 bg-emerald-100' :
+                                  court.sport === 'Cầu lông' ? 'fa-feather-pointed text-sky-600 bg-sky-100' :
+                                  'fa-basketball text-amber-600 bg-amber-100';
+
+                const slotsHtml = court.slots.map(slot => {
+                    const isSelected = selectedSlot && selectedSlot.courtId === court.id && selectedSlot.time === slot.time;
+                    if (slot.status === 'booked') {
+                        return `
+                            <button disabled class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 text-xs font-medium cursor-not-allowed flex flex-col items-center">
+                                <span>${slot.time}</span>
+                                <span class="text-[10px] mt-0.5">Đã kín lịch</span>
+                            </button>`;
+                    }
+                    return `
+                        <button onclick="selectTimeSlot('${court.id}', '${slot.time}')" 
+                            class="py-2.5 px-3 rounded-xl border text-xs font-semibold transition flex flex-col items-center ${
+                                isSelected 
+                                ? 'border-brand-500 bg-brand-500 text-white shadow-md shadow-brand-500/25' 
+                                : 'border-emerald-200 bg-emerald-50/50 text-navy-900 hover:border-brand-500 hover:bg-brand-50'
+                            }">
+                            <span>${slot.time}</span>
+                            <span class="text-[10px] mt-0.5 ${isSelected ? 'text-emerald-100' : 'text-brand-600'}">Còn trống</span>
+                        </button>`;
+                }).join('');
+
+                const isCourtSelected = selectedSlot && selectedSlot.courtId === court.id;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 transition hover:shadow-md">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div class="flex items-start gap-3.5">
+                                <div class="w-12 h-12 rounded-2xl ${sportIcon} flex items-center justify-center text-xl shrink-0">
+                                    <i class="fa-solid ${sportIcon.split(' ')[0]}"></i>
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${court.sport}</span>
+                                        <span class="text-xs font-semibold text-amber-500"><i class="fa-solid fa-star"></i> ${court.rating}</span>
+                                    </div>
+                                    <h3 class="font-bold text-base sm:text-lg text-navy-900 mt-1">${court.name}</h3>
+                                    <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-brand-500 mr-1"></i>${court.area}</p>
+                                </div>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <p class="text-xs text-slate-400">Giá thuê sân</p>
+                                <p class="text-lg font-extrabold text-brand-600">${formatVND(court.pricePerHour)}<span class="text-xs font-normal text-slate-500">/ca</span></p>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <p class="text-xs font-semibold text-slate-500 mb-2.5">Chọn khung giờ trống:</p>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                                ${slotsHtml}
+                            </div>
+                        </div>
+
+                        ${isCourtSelected ? `
+                            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 fade-in bg-brand-50/60 p-3.5 rounded-xl">
+                                <div class="text-xs">
+                                    <span class="text-slate-600">Đang chọn:</span>
+                                    <strong class="text-navy-900 ml-1">${selectedSlot.time}</strong>
+                                    <span class="mx-1.5 text-slate-300">|</span>
+                                    <strong class="text-brand-600">${formatVND(court.pricePerHour)}</strong>
+                                </div>
+                                <button onclick="confirmBooking()" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold shadow-md transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-check-circle"></i>
+                                    <span>Đặt sân ngay</span>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectTimeSlot(courtId, time) {
+            if (selectedSlot && selectedSlot.courtId === courtId && selectedSlot.time === time) {
+                selectedSlot = null;
+            } else {
+                selectedSlot = { courtId, time };
+            }
+            renderCourts();
+        }
+
+        function confirmBooking() {
+            if (!selectedSlot) return;
+            const court = courtsData.find(c => c.id === selectedSlot.courtId);
+            const dateVal = document.getElementById('booking-date').value || todayStr;
+
+            // Đánh dấu slot đã đặt
+            const slotObj = court.slots.find(s => s.time === selectedSlot.time);
+            if (slotObj) slotObj.status = 'booked';
+
+            // Thêm vào danh sách lịch đã đặt
+            const newBooking = {
+                id: 'BK-' + Math.floor(100 + Math.random() * 900),
+                courtName: court.name,
+                sport: court.sport,
+                date: dateVal,
+                time: selectedSlot.time,
+                price: court.pricePerHour
+            };
+            myBookings.unshift(newBooking);
+
+            selectedSlot = null;
+            renderCourts();
+            renderMyBookings();
+            populateSplitBookingDropdown();
+            showToast(`Đặt thành công ${court.name} (${newBooking.time})!`);
+        }
+
+        function renderMyBookings() {
+            const listEl = document.getElementById('my-bookings-list');
+            document.getElementById('my-bookings-count').textContent = myBookings.length;
+
+            if (myBookings.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">Bạn chưa có lịch đặt sân nào.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = myBookings.map((bk, idx) => `
+                <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-brand-100 text-brand-700">${bk.id} • ${bk.sport}</span>
+                        <span class="text-xs font-extrabold text-navy-900">${formatVND(bk.price)}</span>
+                    </div>
+                    <h4 class="font-bold text-xs text-navy-900 leading-snug">${bk.courtName}</h4>
+                    <p class="text-[11px] text-slate-500">
+                        <i class="fa-regular fa-clock text-brand-600 mr-1"></i>${bk.time} • ${bk.date}
+                    </p>
+                    <div class="flex items-center gap-2 pt-1.5 border-t border-slate-200/70">
+                        <button onclick="goToSplitFromBooking('${bk.id}')" class="flex-1 py-1.5 px-2 rounded-lg bg-brand-500 hover:bg-brand-600 text-white text-[11px] font-semibold transition">
+                            <i class="fa-solid fa-calculator mr-1"></i>Chia tiền
+                        </button>
+                        <button onclick="cancelBooking(${idx})" class="py-1.5 px-2.5 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-slate-200 text-[11px] font-semibold transition">
+                            Hủy lịch
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function cancelBooking(index) {
+            const removed = myBookings.splice(index, 1)[0];
+            // Mở lại slot nếu khớp sân
+            const court = courtsData.find(c => c.name === removed.courtName);
+            if (court) {
+                const slot = court.slots.find(s => s.time === removed.time);
+                if (slot) slot.status = 'available';
+            }
+            renderCourts();
+            renderMyBookings();
+            populateSplitBookingDropdown();
+            showToast(`Đã hủy lịch đặt ${removed.id}`, 'info');
+        }
+
+        function goToSplitFromBooking(bookingId) {
+            switchTab('split');
+            const select = document.getElementById('split-booking-select');
+            select.value = bookingId;
+            loadBookingToSplit();
+        }
+
+        // -------------------- 4. LOGIC TAB 2: CHIA TIỀN SÂN --------------------
+        function populateSplitBookingDropdown() {
+            const select = document.getElementById('split-booking-select');
+            select.innerHTML = myBookings.map(bk => 
+                `<option value="${bk.id}">${bk.id}: ${bk.courtName} (${formatVND(bk.price)})</option>`
+            ).join('') + `<option value="custom">-- Tự nhập hóa đơn mới --</option>`;
+        }
+
+        function loadBookingToSplit() {
+            const val = document.getElementById('split-booking-select').value;
+            const found = myBookings.find(b => b.id === val);
+            if (found) {
+                document.getElementById('split-court-fee').value = found.price;
+                recalculateSplit();
+                showToast(`Đã tải chi phí từ lịch ${found.id}`);
+            }
+        }
+
+        function setSplitMode(mode) {
+            splitMode = mode;
+            const btnEqual = document.getElementById('btn-mode-equal');
+            const btnCustom = document.getElementById('btn-mode-custom');
+            const hint = document.getElementById('split-mode-hint');
+
+            if (mode === 'equal') {
+                btnEqual.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm transition';
+                btnCustom.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition';
+                hint.textContent = 'Tổng chi phí được chia đều cho tất cả thành viên tham gia.';
+            } else {
+                btnCustom.className = 'py-2 px-3 rounded-lg text-xs font-bold bg-white text-brand-600 shadow-sm transition';
+                btnEqual.className = 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition';
+                hint.textContent = 'Nhập trực tiếp số tiền từng người đóng (ví dụ người đến muộn đóng ít hơn).';
+            }
+            recalculateSplit();
+        }
+
+        function recalculateSplit() {
+            const courtFee = Number(document.getElementById('split-court-fee').value) || 0;
+            const extraFee = Number(document.getElementById('split-extra-fee').value) || 0;
+            const total = courtFee + extraFee;
+            const count = splitMembers.length;
+
+            if (splitMode === 'equal' && count > 0) {
+                const perPerson = Math.round(total / count);
+                splitMembers.forEach(m => m.customAmount = perPerson);
+            }
+
+            renderSplitMembers(total);
+        }
+
+        function renderSplitMembers(totalCost) {
+            const tbody = document.getElementById('split-members-tbody');
+            document.getElementById('member-total-badge').textContent = splitMembers.length;
+
+            let paidSum = 0;
+            let unpaidSum = 0;
+            let paidCount = 0;
+
+            tbody.innerHTML = splitMembers.map((member, idx) => {
+                const amt = Number(member.customAmount) || 0;
+                if (member.paid) {
+                    paidSum += amt;
+                    paidCount++;
+                } else {
+                    unpaidSum += amt;
+                }
+
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-navy-900 text-xs sm:text-sm">${member.name}</div>
+                            <div class="text-[11px] text-slate-400">${member.role}</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            ${splitMode === 'custom' ? `
+                                <input type="number" step="5000" value="${amt}" onchange="updateMemberCustomAmount(${idx}, this.value)" 
+                                    class="w-28 px-2.5 py-1 bg-slate-50 border border-slate-300 rounded-lg text-xs font-bold text-navy-900">
+                            ` : `
+                                <span class="font-extrabold text-navy-900">${formatVND(amt)}</span>
+                            `}
+                        </td>
+                        <td class="py-3 px-4">
+                            <button onclick="toggleMemberPaid(${idx})" class="px-3 py-1 rounded-full text-xs font-bold transition flex items-center gap-1.5 ${
+                                member.paid 
+                                ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' 
+                                : 'bg-amber-100 text-amber-700 hover:bg-amber-200'
+                            }">
+                                <i class="fa-solid ${member.paid ? 'fa-circle-check' : 'fa-clock'}"></i>
+                                <span>${member.paid ? 'Đã thanh toán' : 'Chưa trả'}</span>
+                            </button>
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <button onclick="removeSplitMember(${idx})" title="Xóa khỏi danh sách" class="text-slate-400 hover:text-rose-500 p-1.5 transition">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // Cập nhật 3 thẻ thống kê
+            const displayTotal = splitMode === 'equal' ? totalCost : (paidSum + unpaidSum);
+            const avg = splitMembers.length > 0 ? Math.round(displayTotal / splitMembers.length) : 0;
+
+            document.getElementById('summary-total-amount').textContent = formatVND(displayTotal);
+            document.getElementById('summary-per-person').textContent = `${splitMembers.length} thành viên • TB ${formatVND(avg)}/người`;
+            document.getElementById('summary-paid-amount').textContent = formatVND(paidSum);
+            document.getElementById('summary-paid-count').textContent = `${paidCount}/${splitMembers.length} người đã thanh toán`;
+            document.getElementById('summary-unpaid-amount').textContent = formatVND(unpaidSum);
+            document.getElementById('summary-unpaid-count').textContent = `${splitMembers.length - paidCount} người chưa đóng`;
+        }
+
+        function toggleMemberPaid(idx) {
+            splitMembers[idx].paid = !splitMembers[idx].paid;
+            recalculateSplit();
+        }
+
+        function updateMemberCustomAmount(idx, val) {
+            splitMembers[idx].customAmount = Number(val) || 0;
+            recalculateSplit();
+        }
+
+        function addSplitMember() {
+            const input = document.getElementById('new-player-name');
+            const name = input.value.trim();
+            if (!name) return;
+            splitMembers.push({
+                id: Date.now(),
+                name: name,
+                role: 'Khách giao lưu',
+                paid: false,
+                customAmount: 0
+            });
+            input.value = '';
+            recalculateSplit();
+            showToast(`Đã thêm ${name} vào danh sách chia tiền`);
+        }
+
+        function removeSplitMember(idx) {
+            if (splitMembers.length <= 1) {
+                showToast('Cần ít nhất 1 thành viên trong danh sách!', 'info');
+                return;
+            }
+            splitMembers.splice(idx, 1);
+            recalculateSplit();
+        }
+
+        function openReminderModal() {
+            const unpaidList = splitMembers.filter(m => !m.paid);
+            const box = document.getElementById('reminder-message-box');
+            if (unpaidList.length === 0) {
+                box.textContent = 'Tuyệt vời! Tất cả thành viên trong trận đấu đều đã thanh toán đầy đủ tiền sân.';
+            } else {
+                const lines = unpaidList.map(m => `- ${m.name}: ${formatVND(m.customAmount)}`).join('\n');
+                box.textContent = `[SPORTHUB ICTU - NHẮC TIỀN SÂN]\nChào anh em, hệ thống xin nhắc nhẹ các thành viên chưa hoàn thành tiền sân hôm nay:\n${lines}\n\nSTK: 09876543210 (MB Bank - VU XUAN PHU)\nCảm ơn anh em đã đóng quỹ đúng hạn!`;
+            }
+            const modal = document.getElementById('reminder-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReminderModal() {
+            const modal = document.getElementById('reminder-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyReminderAndNotify() {
+            const text = document.getElementById('reminder-message-box').textContent;
+            copyToClipboard(text);
+            closeReminderModal();
+            showToast('Đã sao chép tin nhắn nhắc nhở & gửi thông báo tới thành viên!');
+        }
+
+        function copyTransferSyntax() {
+            copyToClipboard('09876543210');
+            showToast('Đã sao chép số tài khoản MB Bank: 09876543210');
+        }
+
+        // -------------------- 5. LOGIC TAB 3: TÌM NGƯỜI GIAO LƯU --------------------
+        function renderMatches() {
+            const sport = document.getElementById('match-filter-sport').value;
+            const area = document.getElementById('match-filter-area').value;
+            const level = document.getElementById('match-filter-level').value;
+            const time = document.getElementById('match-filter-time').value;
+
+            const filtered = matchesData.filter(m => {
+                return (sport === 'all' || m.sport === sport) &&
+                       (area === 'all' || m.area === area) &&
+                       (level === 'all' || m.level === level) &&
+                       (time === 'all' || m.time.includes(time));
+            });
+
+            document.getElementById('match-count-badge').textContent = filtered.length;
+            const grid = document.getElementById('matches-grid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500">Không có kèo giao lưu nào khớp với bộ lọc. Hãy thử đăng tin mới!</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(m => {
+                const progress = Math.min(100, Math.round((m.currentPlayers / m.maxPlayers) * 100));
+                const isFull = m.currentPlayers >= m.maxPlayers;
+
+                return `
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col justify-between space-y-4 hover:shadow-md transition">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2.5">
+                                <span class="px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold">${m.sport}</span>
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">Trình độ: ${m.level}</span>
+                            </div>
+                            <h3 class="font-bold text-base text-navy-900 leading-snug">${m.title}</h3>
+                            
+                            <div class="mt-3 space-y-1.5 text-xs text-slate-600">
+                                <p><i class="fa-solid fa-location-dot text-brand-500 w-4"></i> ${m.area}</p>
+                                <p><i class="fa-regular fa-clock text-brand-500 w-4"></i> ${m.time}</p>
+                                <p><i class="fa-solid fa-coins text-amber-500 w-4"></i> Chi phí dự kiến: <strong class="text-navy-900">${m.fee}</strong></p>
+                            </div>
+
+                            <!-- Thanh tiến độ số người -->
+                            <div class="mt-4">
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-500">Số người tham gia</span>
+                                    <span class="text-brand-600">${m.currentPlayers}/${m.maxPlayers} người (Cần thêm ${Math.max(0, m.maxPlayers - m.currentPlayers)})</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: ${progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-full bg-navy-900 text-white text-[11px] font-bold flex items-center justify-center">${m.hostAvatar}</div>
+                                <span class="text-xs font-semibold text-slate-700">${m.host}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="openChatModal('${m.host}', '${m.hostAvatar}', '${m.title.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold transition">
+                                    <i class="fa-regular fa-comment-dots mr-1"></i>Nhắn tin
+                                </button>
+                                <button onclick="toggleJoinMatch('${m.id}')" ${!m.joined && isFull ? 'disabled' : ''} class="px-4 py-2 rounded-xl text-xs font-bold transition ${
+                                    m.joined 
+                                    ? 'bg-emerald-100 text-emerald-700 hover:bg-emerald-200' 
+                                    : isFull 
+                                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed'
+                                        : 'bg-brand-500 hover:bg-brand-600 text-white shadow-sm'
+                                }">
+                                    ${m.joined ? '<i class="fa-solid fa-check mr-1"></i>Đã tham gia' : (isFull ? 'Đã đủ người' : 'Tham gia kèo')}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function toggleJoinMatch(matchId) {
+            const match = matchesData.find(m => m.id === matchId);
+            if (!match) return;
+            if (match.joined) {
+                match.joined = false;
+                match.currentPlayers = Math.max(1, match.currentPlayers - 1);
+                showToast('Bạn đã rời khỏi kèo giao lưu', 'info');
+            } else {
+                if (match.currentPlayers < match.maxPlayers) {
+                    match.joined = true;
+                    match.currentPlayers++;
+                    showToast(`Đã tham gia kèo của ${match.host}!`);
+                }
+            }
+            renderMatches();
+        }
+
+        // Modal Đăng tin tìm kèo
+        function openNewMatchModal() {
+            const modal = document.getElementById('new-match-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeNewMatchModal() {
+            const modal = document.getElementById('new-match-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function submitNewMatch(e) {
+            e.preventDefault();
+            const title = document.getElementById('match-input-title').value;
+            const sport = document.getElementById('match-input-sport').value;
+            const level = document.getElementById('match-input-level').value;
+            const area = document.getElementById('match-input-area').value;
+            const time = document.getElementById('match-input-time').value;
+            const needed = Number(document.getElementById('match-input-needed').value) || 2;
+            const fee = document.getElementById('match-input-fee').value;
+
+            matchesData.unshift({
+                id: 'M' + Date.now(),
+                title,
+                sport,
+                area,
+                time,
+                level,
+                host: 'Vũ Xuân Phú',
+                hostAvatar: 'VP',
+                currentPlayers: 5,
+                maxPlayers: 5 + needed,
+                fee,
+                joined: true
+            });
+
+            closeNewMatchModal();
+            renderMatches();
+            showToast('Đăng tin tìm người giao lưu thành công!');
+            e.target.reset();
+        }
+
+        // Modal Chat nhanh
+        function openChatModal(hostName, avatar, title) {
+            document.getElementById('chat-host-name').textContent = hostName;
+            document.getElementById('chat-avatar').textContent = avatar;
+            document.getElementById('chat-match-title').textContent = title;
+            const msgBox = document.getElementById('chat-messages');
+            msgBox.innerHTML = `
+                <div class="flex flex-col items-start">
+                    <span class="text-[10px] text-slate-400 mb-1">${hostName}</span>
+                    <div class="bg-white border border-slate-200 px-3.5 py-2 rounded-2xl rounded-tl-none text-slate-700 shadow-sm">
+                        Chào bạn! Team mình vẫn đang thiếu chân, bạn qua sân giao lưu cùng cho vui nhé!
+                    </div>
+                </div>
+            `;
+            const modal = document.getElementById('chat-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeChatModal() {
+            const modal = document.getElementById('chat-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function sendChatMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const text = input.value.trim();
+            if (!text) return;
+            const msgBox = document.getElementById('chat-messages');
+            msgBox.innerHTML += `
+                <div class="flex flex-col items-end fade-in">
+                    <span class="text-[10px] text-slate-400 mb-1">Vũ Xuân Phú (Bạn)</span>
+                    <div class="bg-brand-500 text-white px-3.5 py-2 rounded-2xl rounded-tr-none shadow-sm">
+                        ${text}
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            msgBox.scrollTop = msgBox.scrollHeight;
+        }
+
+        // -------------------- 6. MODAL ANTIGRAVITY & CLIPBOARD --------------------
+        function openAntigravityModal() {
+            const modal = document.getElementById('antigravity-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeAntigravityModal() {
+            const modal = document.getElementById('antigravity-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        function copyAntigravityPrompt() {
+            const text = document.getElementById('antigravity-prompt-text').textContent;
+            copyToClipboard(text);
+            showToast('Đã sao chép Prompt chuẩn cho Google Antigravity IDE!');
+        }
+
+        function copyToClipboard(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+        }
+
+        // -------------------- 7. KHỞI TẠO BAN ĐẦU --------------------
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCourts();
+            renderMyBookings();
+            populateSplitBookingDropdown();
+            recalculateSplit();
+            renderMatches();
+        });
+    </script>
+</body>
+</html>
